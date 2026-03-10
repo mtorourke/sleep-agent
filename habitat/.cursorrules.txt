@@ -1,0 +1,61 @@
+# Habitat - Project Context for Cursor AI
+
+## What This Is
+Habitat is an 8-bit exploration game built with React + Phaser.js. Players navigate their inner world using Internal Family Systems (IFS) principles. They live in a "cabin" (safe base for learning, meditation, journaling) and eventually explore a "wilderness" (discovering inner parts as flora and fauna).
+
+This is a portfolio/showcase project with no monetization.
+
+## Tech Stack
+- **React** (via Vite) — handles all UI: menus, overlays, journal forms, educational cards
+- **Phaser.js 3** — handles the 8-bit game canvas: character movement, room rendering, object interactions, pixel art
+- **ElevenLabs API** — guided meditation audio (wired into the Bed interaction)
+- **localStorage** — all data persistence (no backend)
+- **Deployment** — Vercel or Netlify (free tier)
+
+## Architecture
+This is a hybrid app. Phaser runs the game world inside a canvas element. React wraps around it and provides UI overlays. They communicate through a shared event emitter.
+
+When the player interacts with an in-game object (like the bed), Phaser emits an event. React listens and opens the appropriate overlay (meditation player, journal form, etc.). When the overlay closes, React emits an event back so Phaser can resume gameplay.
+
+## Project Structure
+```
+src/
+├── App.jsx              — Main React app, renders PhaserGame + overlay components
+├── components/
+│   ├── PhaserGame.jsx   — Mounts Phaser canvas into React via ref
+│   ├── MeditationOverlay.jsx — Meditation player (triggered by Bed)
+│   ├── JournalOverlay.jsx    — Parts journal form (triggered by Desk)
+│   └── BookshelfOverlay.jsx  — IFS educational cards (triggered by Bookshelf)
+├── game/
+│   ├── config.js        — Phaser game configuration
+│   ├── events.js        — Shared event emitter (bridge between Phaser and React)
+│   └── CabinScene.js    — Main game scene: cabin room, character, interactions
+└── assets/
+    ├── sprites/         — Character, furniture, cabin background PNGs
+    └── audio/           — Meditation audio, 8-bit music, SFX
+```
+
+## Key Design Patterns
+- **Event emitter bridge**: Phaser and React communicate through a shared EventEmitter instance. Phaser emits events like "open-meditation", "open-journal", "open-bookshelf". React emits "close-overlay" when done.
+- **Overlay state in React**: App.jsx manages which overlay is visible via useState. When an event fires, it sets the active overlay. When closed, it emits back to Phaser.
+- **Scene-based game structure**: Each area (cabin, eventually wilderness) is a Phaser Scene class with preload(), create(), and update() methods.
+
+## Current Phase: Phase 1 — The Cabin MVP
+We are building ONLY the cabin. No wilderness, no user accounts, no multiple meditations, no mobile responsiveness. The cabin has three interactive objects:
+1. **Bed** — triggers guided IFS meditation via ElevenLabs
+2. **Desk** — opens parts journal (name, role, feeling, color → saved to localStorage)
+3. **Bookshelf** — displays 5-7 IFS educational cards
+
+## IFS Tone Guidelines
+- Always invitational: "Would you like to explore?" not "You need to explore."
+- Always compassionate: parts are never "bad" — they have positive intent
+- Always curious: "What do you notice?" is the default prompt
+- Never clinical: avoid words like patient, symptom, disorder, diagnosis
+- Use IFS language: parts, Self-energy, protectors, exiles, firefighters
+
+## Developer Context
+- I have a Java background but am new to JavaScript
+- I'm learning as I build — please explain concepts clearly
+- I'm using AI-assisted development (that's you!) to learn and ship
+- Keep solutions simple and well-commented
+- When in doubt, choose the simpler approach
